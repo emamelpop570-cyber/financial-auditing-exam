@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>عدّاد امتحان المراجعة</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:#0f172a;color:#f8fafc;padding:24px;
+  }
+  .box{width:100%;max-width:560px;text-align:center}
+  h1{font-size:18px;font-weight:600;opacity:.65;margin:0 0 28px}
+  .nums{display:flex;gap:16px;justify-content:center}
+  .num{flex:1;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:22px 12px}
+  .num b{display:block;font-size:52px;font-weight:800;line-height:1.05;color:#5eead4}
+  .num span{display:block;margin-top:8px;font-size:14px;opacity:.7}
+  .foot{margin-top:26px;font-size:12px;opacity:.45;line-height:1.8}
+  button{
+    margin-top:18px;font-family:inherit;font-size:15px;font-weight:600;
+    background:#0e7490;color:#fff;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;
+  }
+  .err{color:#fca5a5;font-size:13px;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>امتحان المراجعة — عدّاد الزيارات</h1>
+  <div class="nums">
+    <div class="num"><b id="opens">—</b><span>فتحوا الامتحان</span></div>
+    <div class="num"><b id="finishes">—</b><span>خلّصوا الامتحان</span></div>
+  </div>
+  <button id="refresh">حدّث الأرقام</button>
+  <div class="err" id="err"></div>
+  <div class="foot">
+    أرقام مجمّعة فقط: مفيش أسماء، ولا درجات، ولا حاجة تدل على أي شخص.<br>
+    الصفحة بتحدّث نفسها كل 30 ثانية.
+  </div>
+</div>
+<script>
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbzYfJr9XLwiivU64oMT87fQB_R-GBbULGdBvdLc4XwJ9RQD6Z4Zlb3SdeP5O1n_xQvQQA/exec";
+function load(){
+  var err = document.getElementById("err");
+  err.textContent = "";
+  fetch(ENDPOINT + "?t=" + Date.now(), {cache: "no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      document.getElementById("opens").textContent = d.opens;
+      document.getElementById("finishes").textContent = d.finishes;
+    })
+    .catch(function(){
+      err.textContent = "مش قادر أجيب الأرقام دلوقتي. جرّب زرار التحديث.";
+    });
+}
+document.getElementById("refresh").addEventListener("click", load);
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

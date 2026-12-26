@@ -221,6 +221,21 @@ const LETTERS = ["أ","ب","ج","د"];
 
 const state = { questions: [], answers: {}, index: 0, submitted: false, filter: "all" };
 
+// عدّاد الزيارات: أرقام فقط، بدون أسماء ولا درجات
+const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzYfJr9XLwiivU64oMT87fQB_R-GBbULGdBvdLc4XwJ9RQD6Z4Zlb3SdeP5O1n_xQvQQA/exec";
+function pingCounter(kind){
+  try{
+    fetch(COUNTER_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+      body: "kind=" + encodeURIComponent(kind)
+    }).catch(function(){});
+  }catch(e){}
+}
+pingCounter("open");
+
+
 function shuffle(arr){
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--){
@@ -342,6 +357,7 @@ function submitExam(){
     if (!ok) return;
   }
   state.submitted = true;
+  pingCounter("finish");
   document.getElementById("screen-exam").classList.add("hidden");
   document.getElementById("screen-result").classList.remove("hidden");
   renderScore();
