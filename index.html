@@ -222,14 +222,29 @@ const LETTERS = ["أ","ب","ج","د"];
 const state = { questions: [], answers: {}, index: 0, submitted: false, filter: "all" };
 
 // عدّاد الزيارات: أرقام فقط، بدون أسماء ولا درجات
-const COUNTER_URL = "https://script.google.com/macros/s/AKfycbzYfJr9XLwiivU64oMT87fQB_R-GBbULGdBvdLc4XwJ9RQD6Z4Zlb3SdeP5O1n_xQvQQA/exec";
+const COUNTER_URL = "https://script.google.com/macros/s/AKfycbypTabNy9sqC_1BiL5QwNMCpYuDcmWKyaJ3d5RaZbahJY6L81poBOLs2t-nxsCNYTiklg/exec";
+function deviceId(){
+  try{
+    const k = "examDev";
+    let v = localStorage.getItem(k);
+    if (!v){
+      v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,"") : ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2,10));
+      localStorage.setItem(k, v);
+    }
+    return v;
+  }catch(e){
+    return "x" + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+  }
+}
 function pingCounter(kind){
   try{
+    let body = "kind=" + encodeURIComponent(kind);
+    if (kind === "open") body += "&id=" + encodeURIComponent(deviceId());
     fetch(COUNTER_URL, {
       method: "POST",
       mode: "no-cors",
       headers: {"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
-      body: "kind=" + encodeURIComponent(kind)
+      body: body
     }).catch(function(){});
   }catch(e){}
 }
